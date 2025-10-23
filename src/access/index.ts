@@ -30,7 +30,11 @@ export const canReadPost = ({ req }: AccessArgs) => {
         return true
     }
 
-    return true
+    return {
+      _status: {
+        equals: "published", //pro nepřihlášené uživatele vrať pouze publikované dokumenty
+      },
+    }
 }
 
 export const canMutateAuthor = ({ req }: AccessArgs) => {
