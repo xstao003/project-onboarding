@@ -4,7 +4,7 @@ import { isAdmin } from "../access"
 
 type AccessUser = {
     id?: string
-    role?: "admin" | "editor"
+    role?: "admin" | "editor" | "viewer" // přidání role
 }
 
 export const Users: CollectionConfig = {
@@ -15,9 +15,9 @@ export const Users: CollectionConfig = {
     },
 	auth: true,
     access: {
-        read: isAdmin,
+        read: ({ req }) => !!req.user, // číst může každý přihlášený (admin/editor/viewer)
         update: ({ req, id }) => {
-            const user = req.user
+            const user = req.user as AccessUser | undefined
 
             if (!user) {
                 return false
@@ -27,7 +27,10 @@ export const Users: CollectionConfig = {
                 return true
             }
 
+            if(user.role === "editor"){
             return user.id === id
+            }
+            return false // pro viewera
         },
         delete: isAdmin,
     },
@@ -46,7 +49,21 @@ export const Users: CollectionConfig = {
                     label: "Editor",
                     value: "editor",
                 },
+                {
+                    label: "Viewer",
+                    value: "viewer",
+                },
             ],
+                    // viewer svou/ničí roli neuvidí v API; měnit role smí jen admin
+            access: {
+                read: ({ req }) => req.user?.role !== "viewer",
+                update: ({ req }) => req.user?.role === "admin",
+            },
+            admin: {
+                // v Admin UI roli neukazuj viewerovi
+                condition: ({ user }) => user?.role !== "viewer",
+            },
+
         },
     ],
 }
