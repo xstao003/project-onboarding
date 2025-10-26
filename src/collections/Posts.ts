@@ -1,6 +1,7 @@
 import type { CollectionConfig } from "payload"
 
 import { canReadPost, isAdmin, isEditor } from "../access"
+import { fieldAffectsData } from "payload/shared"
 
 export const Posts: CollectionConfig = {
     slug: "posts",
@@ -67,14 +68,19 @@ export const Posts: CollectionConfig = {
                 position: "sidebar",
             },
             validate: (value, { data }) => {
+                
+                const status = (data as any)?._status
+
+                if(status === "published"){
                 if (!value) {
                     return true
                 }
 
                 const parsed = new Date(value)
 
-                if (parsed.getTime() > Date.now()) {
+                if (parsed.getTime() > Date.now() ) {
                     return "Published posts cannot have a future date."
+                }
                 }
 
                 return true
