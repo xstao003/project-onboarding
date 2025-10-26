@@ -52,7 +52,11 @@ export const canReadComment = ({ req }: AccessArgs) => {
         return true
     }
 
-    return true
+        return {
+      approved: {
+        equals: true, //pro nepřihlášené uživatele vrať pouze approved
+      },
+    }
 }
 
 export const canUpdateOwnComment = ({ req }: AccessArgs) => {

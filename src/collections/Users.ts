@@ -15,7 +15,16 @@ export const Users: CollectionConfig = {
     },
 	auth: true,
     access: {
-        read: isAdmin,
+        read: ({ req }) => {
+      // admin vidí vše
+      if (req.user?.role === "admin") return true;
+      // ostatní vidí jen sami sebe
+      if (req.user) {
+        return { id: { equals: req.user.id } };
+      }
+      return false;
+    },
+  
         update: ({ req, id }) => {
             const user = req.user
 
